@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" width="1280" height="320" role="img" aria-label="API Contract Governor - Claude Code Skill">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220"/>
+      <stop offset="0.5" stop-color="#13233f"/>
+      <stop offset="1" stop-color="#1c1233"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#38bdf8"/>
+      <stop offset="0.5" stop-color="#6366f1"/>
+      <stop offset="1" stop-color="#a855f7"/>
+    </linearGradient>
+    <linearGradient id="title" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f8fafc"/>
+      <stop offset="1" stop-color="#cbd5f5"/>
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+  </defs>
+
+  <rect width="1280" height="320" fill="url(#bg)"/>
+
+  <!-- ambient glow blobs -->
+  <circle cx="1080" cy="70" r="150" fill="#6366f1" opacity="0.18" filter="url(#soft)"/>
+  <circle cx="1180" cy="260" r="130" fill="#a855f7" opacity="0.16" filter="url(#soft)"/>
+  <circle cx="120" cy="280" r="120" fill="#38bdf8" opacity="0.12" filter="url(#soft)"/>
+
+  <!-- faint contract-lifecycle node graph (decorative) -->
+  <g opacity="0.22" stroke="url(#accent)" stroke-width="2" fill="none">
+    <path d="M880 96 L972 96 L1064 96 L1156 96"/>
+    <path d="M880 96 L880 168 L972 168"/>
+    <path d="M1064 96 L1064 168 L1156 168"/>
+  </g>
+  <g opacity="0.5" fill="#0b1220" stroke="url(#accent)" stroke-width="2">
+    <circle cx="880" cy="96" r="9"/>
+    <circle cx="972" cy="96" r="9"/>
+    <circle cx="1064" cy="96" r="9"/>
+    <circle cx="1156" cy="96" r="9"/>
+    <circle cx="972" cy="168" r="9"/>
+    <circle cx="1156" cy="168" r="9"/>
+  </g>
+
+  <!-- CLAUDE CODE SKILL pill -->
+  <g transform="translate(80 64)">
+    <rect x="0" y="0" width="232" height="40" rx="20" fill="#0b1220" fill-opacity="0.55" stroke="url(#accent)" stroke-width="1.5"/>
+    <circle cx="26" cy="20" r="6" fill="url(#accent)"/>
+    <text x="48" y="26" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" letter-spacing="3" fill="#dbe4ff">CLAUDE CODE SKILL</text>
+  </g>
+
+  <!-- Title -->
+  <text x="80" y="184" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="74" font-weight="800" letter-spacing="-1" fill="url(#title)">API Contract Governor</text>
+
+  <!-- accent underline bar -->
+  <rect x="84" y="208" width="360" height="7" rx="3.5" fill="url(#accent)"/>
+
+  <!-- tagline -->
+  <text x="84" y="258" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="25" font-weight="500" fill="#9fb3d1">Detect breaking changes, block them at the merge gate, and govern the deprecation-to-sunset lifecycle.</text>
+</svg>

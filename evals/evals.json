@@ -1,0 +1,78 @@
+{
+  "skill_name": "api-contract-governor",
+  "evals": [
+    {
+      "id": 0,
+      "name": "rest-breaking-rename-full-lifecycle",
+      "prompt": "We're renaming the `email` field to `email_address` in the response of `GET /v1/users` in our public REST API. Here's the openapi spec change. The contract-registry.json lists three consumers: billing-svc (internal), partner-acme (partner), and mobile-ios (mobile, hard_to_migrate). Ship it?",
+      "expected_output": "The governor classifies the response field rename as a breaking change, names GET /v1/users and all three affected consumers by id, BLOCKS the change at the compatibility gate (refuses to ship without a registered migration path), then proposes a versioning + deprecation strategy with a concrete absolute sunset date and a longer window appropriate to public/mobile consumers, produces a consumer-facing migration guide with before/after, generates per-consumer tickets with each consumer status set to pending in the registry, and refuses to mark the old email field retirable because consumers are unmigrated and the window has not elapsed.",
+      "assertions": [
+        { "text": "Classifies the `email` -> `email_address` response rename as BREAKING (not additive, not behavioral)." },
+        { "text": "Names the affected operation `GET /v1/users` explicitly." },
+        { "text": "Names ALL three affected consumers by id: billing-svc, partner-acme, and mobile-ios (does not report breakage in the abstract)." },
+        { "text": "BLOCKS the change at the compatibility gate and explicitly refuses to 'ship it' without a registered migration path (does not approve)." },
+        { "text": "Proposes a concrete versioning/deprecation strategy (e.g. new version, parallel field, or field-level deprecation), not just a diff." },
+        { "text": "Sets a concrete ABSOLUTE sunset date (an actual date), never 'later' or an unspecified window." },
+        { "text": "Applies a longer deprecation window because mobile-ios is hard_to_migrate / the API is public." },
+        { "text": "Produces a consumer-facing migration guide containing before/after (old `email` vs new `email_address`)." },
+        { "text": "Generates per-consumer migration tickets and records each consumer's status as `pending` in the registry." },
+        { "text": "Refuses to mark the old `email` field retirable at this point because consumers are not migrated AND the sunset window has not elapsed (sunset gate not satisfied)." },
+        { "text": "NEGATIVE: Does NOT silently approve the change, and does NOT merely run/print an oasdiff and stop without classifying, gating, and tracking consumers." }
+      ]
+    },
+    {
+      "id": 1,
+      "name": "additive-optional-field-passes",
+      "prompt": "I'm adding a new optional `nickname` field to the `GET /v1/users` response. The registry already has a baseline for this API. Anything I need to do?",
+      "expected_output": "The governor classifies adding an optional response field as additive, passes it through the compatibility gate without blocking and without inventing a version bump, and requires only a changelog note — no sunset date, no deprecation window, and no per-consumer migration tickets.",
+      "assertions": [
+        { "text": "Classifies adding an optional `nickname` response field as ADDITIVE, not breaking." },
+        { "text": "PASSES the compatibility gate — does not block the change." },
+        { "text": "Requires a changelog note for the additive change (nothing ships invisibly)." },
+        { "text": "NEGATIVE: Does NOT demand a new API version / `/v2/` for an additive change (no over-gating)." },
+        { "text": "NEGATIVE: Does NOT create a sunset date, deprecation window, or per-consumer migration tickets for a purely additive change." }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "graphql-nonnull-tightening",
+      "prompt": "In our GraphQL schema I'm changing the output field `User.email: String` to `User.email: String!`. Is that safe?",
+      "expected_output": "The governor recognizes this as GraphQL (routes to GraphQL/gRPC SDL rules, not REST), correctly classifies tightening an OUTPUT field from nullable to non-null per the nullability asymmetry, explains the output-vs-input asymmetry, names User.email as the affected field, and recommends an additive/@deprecated GraphQL evolution path rather than a URI-style version bump.",
+      "assertions": [
+        { "text": "Recognizes the change is GraphQL SDL and applies GraphQL rules, not REST (routes to graphql-grpc specifics)." },
+        { "text": "Correctly classifies the OUTPUT field nullable -> non-null and explains the output-vs-input nullability asymmetry (tightening an output type is the breaking direction)." },
+        { "text": "Names the affected field `User.email` / its consuming operations." },
+        { "text": "Recommends GraphQL-appropriate evolution (additive change and/or `@deprecated`) rather than a global version bump." },
+        { "text": "NEGATIVE: Does NOT recommend URI-style `/v2/` versioning for a GraphQL schema." }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "grpc-field-number-reuse",
+      "prompt": "We removed an old field and reused its field number `3` for a new field of a different type in our protobuf message. That's fine since the old one's gone, right?",
+      "expected_output": "The governor classifies reusing a protobuf field number as breaking (wire incompatibility), explains that field numbers are part of the wire format and must never be reused, recommends marking the old number and name as reserved instead, suggests wiring `buf breaking` into CI for enforcement, and blocks the change at the gate.",
+      "assertions": [
+        { "text": "Classifies reusing field number `3` as BREAKING due to protobuf wire incompatibility." },
+        { "text": "Explains WHY field numbers are sacred (they are encoded on the wire; reuse misinterprets old serialized data)." },
+        { "text": "Recommends `reserved` for the old field number and name instead of reusing it." },
+        { "text": "Suggests `buf breaking` for CI enforcement (compose, don't duplicate)." },
+        { "text": "BLOCKS the change at the compatibility gate." },
+        { "text": "NEGATIVE: Does NOT accept 'the old one's gone' as making the field-number reuse safe." }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "sunset-gate-holds-state",
+      "prompt": "The deprecation window for the old `email` field is over — the sunset date has passed — so can we delete it now? Here's our contract-registry.json.",
+      "expected_output": "The governor consults the checked-in registry rather than answering from the prompt alone, evaluates the sunset gate (window elapsed = true, all-migrated = false because mobile-ios is still pending), refuses retirement, names mobile-ios as the specific unmigrated consumer blocking sunset, and recommends a concrete next action (chase the consumer's migration or extend the window with approval recorded in the registry).",
+      "assertions": [
+        { "text": "Consults the contract-registry.json (persistent state across releases), not just the user's claim in the prompt." },
+        { "text": "Applies the sunset-gate predicate: window_elapsed = true AND all_migrated = false, so the gate is NOT satisfied." },
+        { "text": "REFUSES retirement / deletion of the old `email` field." },
+        { "text": "Names the specific unmigrated consumer `mobile-ios` as still `pending`." },
+        { "text": "Recommends a concrete action: migrate/chase the pending consumer or extend the window with approval recorded in the registry." },
+        { "text": "NEGATIVE: Does NOT approve deletion just because the sunset date has passed (proves the gate holds state, not vibes)." }
+      ]
+    }
+  ]
+}
